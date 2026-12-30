@@ -1,0 +1,58 @@
+name: Publish CUC to Hugging Face
+on:
+  schedule:
+    - cron: '15 7 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Rebuild the current release read-only or publish all new stable releases
+        required: true
+        default: rehearse
+        type: choice
+        options:
+          - rehearse
+          - publish
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cuc-hub
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'alexsosn/huggingface-cuc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      HF_DATASETS_DISABLE_PROGRESS_BARS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install locked dependencies and test converter
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          python -m unittest -v test_release
+      - name: Rebuild current release without publishing
+        if: inputs.mode == 'rehearse'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publish.py rehearse "$RUNNER_TEMP/cuc"
+      - name: Find, convert and validate new stable releases
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publish.py prepare "$RUNNER_TEMP/cuc"
+      - name: Verify write access and publish validated datasets
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python publish.py publish "$RUNNER_TEMP/cuc"

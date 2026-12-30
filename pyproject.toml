@@ -1,0 +1,13 @@
+[project]
+name = "huggingface-cuc"
+version = "0.2.0"
+description = "Convert released Copenhagen Ugaritic Corpus data to Hugging Face Parquet tables"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pyarrow>=18",
+    "text-fabric>=13,<14",
+    "datasets>=4,<6",
+    "huggingface-hub>=1,<2",
+    "pyyaml>=6,<7",
+]
