@@ -40,7 +40,7 @@ jobs:
       - name: Install locked dependencies and test converter
         run: |
           python -m pip install --require-hashes -r requirements.txt
-          python -m unittest -v test_release
+          python -m unittest -v test_release test_publish
       - name: Rebuild current release without publishing
         if: inputs.mode == 'rehearse'
         env:

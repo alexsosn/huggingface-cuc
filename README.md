@@ -29,7 +29,7 @@ dataset, not the public tooling. Regenerate requirements.txt with the command
 in its header when updating dependencies. Use Python 3.13 for local tests.
 
 ```sh
-python -m unittest -v test_release
+python -m unittest -v test_release test_publish
 python publish.py rehearse /tmp/cuc-new-empty-path
 ```
 
